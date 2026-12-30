@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Digital Clock">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Digital Clock</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Helvetica Neue", sans-serif;
+    background: #f6f4ef;
+    background-image: radial-gradient(#d8d2c2 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: #2c302e;
+    overflow: hidden;
+    transition: filter 1.2s ease;
+  }
+  body.night { filter: brightness(0.52) sepia(0.25); }
+  #stage {
+    height: 100%;
+    padding: max(18px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right))
+             max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+    transition: transform 2s ease;
+  }
+  .layout { height: 100%; display: flex; flex-direction: column; gap: 2.2vmin; }
+  .main { flex: 1; display: flex; gap: 3.5vw; align-items: stretch; min-height: 0; }
+  .left { flex: 1.3; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .right { flex: 0.85; display: flex; min-width: 0; }
+
+  #time {
+    font-size: min(24vw, 34vh); font-weight: 750; line-height: 0.95; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  #quote-wrap { margin-top: 3.2vmin; display: flex; align-items: flex-start; gap: 2vmin; min-height: 9vmin; }
+  #quote-bar { flex: none; width: 4.5vmin; height: 0.55vmin; min-height: 3px; background: #c0392b; border-radius: 99px; margin-top: 1.6vmin; }
+  #quote {
+    font-family: "Songti TC", "Noto Serif TC", "PMingLiU", serif;
+    font-size: 3.4vmin; font-weight: 600; letter-spacing: 0.08em; line-height: 1.55; color: #3d423f;
+  }
+
+  .cal-card {
+    width: 100%; background: #efe9dc; border: 2px solid #2c302e; border-radius: 20px;
+    padding: 2.6vmin 3vmin; display: flex; flex-direction: column;
+  }
+  .cal-head { display: flex; align-items: center; gap: 1.6vmin; margin-bottom: 1.4vmin; }
+  #cal-title { font-size: 4vmin; font-weight: 800; letter-spacing: 0.04em; }
+  .cal-btn {
+    font: inherit; font-size: 3.4vmin; font-weight: 800; line-height: 1;
+    background: #fffdf7; color: #2c302e; border: 2px solid #2c302e; border-radius: 99px;
+    width: 5.4vmin; height: 5.4vmin; cursor: pointer; flex: none;
+  }
+  #cal-today-btn { width: auto; padding: 0 2vmin; font-size: 2.4vmin; display: none; }
+  .cal-grid {
+    flex: 1; display: grid; grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: auto repeat(6, 1fr); text-align: center; min-height: 0;
+  }
+  .cal-grid .dow { font-size: 2.3vmin; font-weight: 800; opacity: 0.55; padding: 0.4vmin 0; align-self: center; }
+  .cal-grid .dow.sun { color: #c0392b; opacity: 0.85; }
+  .cal-grid .day {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    font-size: 3.2vmin; font-weight: 550; font-variant-numeric: tabular-nums; cursor: pointer;
+  }
+  .cal-grid .day .num { position: relative; z-index: 1; line-height: 1; }
+  .cal-grid .day.sun .num { color: #c0392b; }
+  .cal-grid .day.holiday .num { color: #c0392b; font-weight: 850; }
+  .cal-grid .day .dot {
+    position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%);
+    width: 0.85vmin; height: 0.85vmin; min-width: 5px; min-height: 5px;
+    border-radius: 50%; background: #c0392b; z-index: 1;
+  }
+  .cal-grid .day.today .circle {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(11.5vh, 92%); aspect-ratio: 1; border-radius: 50%;
+    border: 0.55vmin solid #2c302e; background: #fffdf7;
+  }
+  .cal-grid .day.today .num { font-weight: 900; font-size: 0.82em; }
+  .cal-grid .day.today .dot { bottom: 16%; }
+  .cal-grid .day.blank { visibility: hidden; }
+  #cal-foot { font-size: 2.4vmin; font-weight: 650; opacity: 0.75; padding-top: 1.2vmin; min-height: 4.6vmin; }
+
+  #warning {
+    display: none; background: #2c302e; color: #f6f4ef;
+    border-radius: 14px; padding: 1.8vmin 2.6vmin; font-size: 3vmin; font-weight: 700; line-height: 1.4;
+  }
+  .weather {
+    background: #efe9dc; border: 2px solid #2c302e; border-radius: 18px;
+    padding: 2vmin 3vmin; display: flex; align-items: center; gap: 3vmin;
+  }
+  .wx-now { flex: none; }
+  .wx-now .big { font-size: 4.6vmin; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .wx-now .sub { font-size: 2.7vmin; font-weight: 650; opacity: 0.8; margin-top: 0.6vmin; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .wx-divider { flex: none; width: 2px; align-self: stretch; background: #2c302e; opacity: 0.35; border-radius: 99px; }
+  .wx-days { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 1vmin; text-align: center; min-width: 0; }
+  .wx-day .dow { font-size: 2.3vmin; font-weight: 800; opacity: 0.65; }
+  .wx-day .date { font-size: 2.1vmin; opacity: 0.55; font-variant-numeric: tabular-nums; }
+  .wx-day .icon { height: 5.2vmin; display: flex; align-items: center; justify-content: center; }
+  .wx-day .icon svg { height: 100%; }
+  .wx-day .range { font-size: 2.7vmin; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .wx-loading { font-size: 3vmin; font-weight: 650; opacity: 0.7; }
+
+  @media (orientation: portrait) {
+    .main { flex-direction: column; gap: 2vmin; }
+    .left { flex: none; align-items: center; text-align: center; padding-top: 1vmin; }
+    #time { font-size: 27vw; }
+    #quote-wrap { justify-content: center; min-height: 11vmin; margin-top: 2.4vmin; }
+    #quote { font-size: 4.2vmin; text-align: left; }
+    .right { flex: 1; min-height: 0; }
+    #cal-title { font-size: 5.4vmin; }
+    .cal-grid .day { font-size: 4.4vmin; }
+    .cal-grid .day.today .circle { width: min(9vh, 94%); }
+    .cal-grid .dow { font-size: 3.2vmin; }
+    #cal-foot { font-size: 3.2vmin; }
+    .weather { flex-direction: column; align-items: stretch; gap: 1.6vmin; }
+    .wx-divider { width: auto; height: 2px; }
+    .wx-now { display: flex; align-items: baseline; gap: 3vmin; }
+    .wx-now .big { font-size: 6vmin; }
+    .wx-now .sub { font-size: 3.6vmin; margin-top: 0; }
+    .wx-day .icon { height: 6.4vmin; }
+    .wx-day .range { font-size: 3.1vmin; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layout">
+    <div class="main">
+      <section class="left">
+        <div id="time">--:--</div>
+        <div id="quote-wrap"><div id="quote-bar"></div><div id="quote"></div></div>
+      </section>
+      <section class="right">
+        <div class="cal-card">
+          <div class="cal-head">
+            <button class="cal-btn" id="cal-prev" aria-label="上個月">‹</button>
+            <div id="cal-title"></div>
+            <button class="cal-btn" id="cal-next" aria-label="下個月">›</button>
+            <button class="cal-btn" id="cal-today-btn">今月</button>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div id="cal-foot"></div>
+        </div>
+      </section>
+    </div>
+    <div id="warning"></div>
+    <div class="weather">
+      <div class="wx-now">
+        <div class="big" id="wx-big">香港 --°C</div>
+        <div class="sub" id="wx-sub">天氣載入中…</div>
+      </div>
+      <div class="wx-divider"></div>
+      <div class="wx-days" id="wx-days"><div class="wx-loading">載入中…</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DOW = ['日','一','二','三','四','五','六'];
+  var HOLIDAYS = {"20250101": "一月一日", "20250129": "農曆年初一", "20250130": "農曆年初二", "20250131": "農曆年初三", "20250404": "清明節", "20250418": "耶穌受難節", "20250419": "耶穌受難節翌日", "20250421": "復活節星期一", "20250501": "勞動節", "20250505": "佛誕", "20250531": "端午節", "20250701": "香港特別行政區成立紀念日", "20251001": "國慶日", "20251007": "中秋節翌日", "20251029": "重陽節", "20251225": "聖誕節", "20251226": "聖誕節後第一個周日", "20260101": "一月一日", "20260217": "農曆年初一", "20260218": "農曆年初二", "20260219": "農曆年初三", "20260403": "耶穌受難節", "20260404": "耶穌受難節翌日", "20260406": "清明節翌日", "20260407": "復活節星期一翌日", "20260501": "勞動節", "20260525": "佛誕翌日", "20260619": "端午節", "20260701": "香港特別行政區成立紀念日", "20260926": "中秋節翌日", "20261001": "國慶日", "20261019": "重陽節翌日", "20261225": "聖誕節", "20261226": "聖誕節後第一個周日", "20270101": "一月一日", "20270206": "農曆年初一", "20270208": "農曆年初三", "20270209": "農曆年初四", "20270326": "耶穌受難節", "20270327": "耶穌受難節翌日", "20270329": "復活節星期一", "20270405": "清明節", "20270501": "勞動節", "20270513": "佛誕", "20270609": "端午節", "20270701": "香港特別行政區成立紀念日", "20270916": "中秋節翌日", "20271001": "國慶日", "20271008": "重陽節", "20271225": "聖誕節", "20271227": "聖誕節後第一個周日"};
+  var QUOTES = ["內心愈單純，眼前的世界就愈寬廣。", "高低起伏都是暫時的，別把當下當成終點。", "驕傲會讓人失控，自卑會讓人怯步。", "敢走進黑夜的人，心裡通常帶著光。", "專注做事的人，很少需要高調證明自己。", "放下執念的那一刻，日子往往會順很多。", "自己選的路，跌倒了也要自己站起來。", "磨難不會白受，它會把稜角磨成質感。", "別急著把惡意丟回去，拿來墊高自己的地基。", "簡單外表下，往往藏著飽滿的靈魂。", "拖延是最省力卻最貴的習慣。", "生命像自助餐，拿你真正想吃的就好。", "少替模糊的明天焦慮，多顧好清楚的今天。", "鐘錶能走回起點，但昨天不會重來。", "馬拉松比的不是起步，而是撐到最後的耐力。", "出生只是封面，內容得靠自己一頁頁寫。", "沙子抓太緊會漏光，適度放手才留得住。", "旅途重點不只在終點，也在看風景的心情。", "沒加糖的黑咖啡或苦茶，回甘才最久。", "局外人看戲容易，下場走一遭才知道分寸。", "鏡子照出什麼，多半源自你投射的情緒。", "表面光鮮的刺繡，背面也藏著交錯的線頭。", "快樂與失落常來自比較，懂得收斂就有餘裕。", "寬恕別人，很多時候是為了放過自己。", "鞋子裡的一粒沙，有時比百塊石頭更阻路。", "要翻轉局勢，先從調整自己的節奏開始。", "今天的底氣，是昨天一點一滴疊出來的。", "方向在手裡，步伐才不會盲目。", "管好自己，比盯著別人更有效率。", "先攤開網，才有機會接住該來的機會。", "外面再大風雨，也未必吹得垮穩定的內心。", "雙手捧滿沙時，很難再撿起地上的珍珠。", "傷痕也是履歷，教會你下次怎麼保護自己。", "寧願在喜歡的事上跌倒，也別在討厭的事裡麻木。", "再遠的路，跨出第一步才算開始。", "聽進什麼樣的聲音，常決定你往哪裡走。", "實力不是等來的，是決定動手那刻開始累積。", "假裝忙碌只會騙到自己，真功夫看結果。", "絕處也能長出新芽，前提是你還願意撐。", "琴譜再熟，不練也不會變成音樂。", "靈感只是火花，日常重複才是燃料。", "決心夠穩，猶豫就少一半。", "別人還在跑，你沒太多理由原地踏步。", "想放棄時，回頭看看當初為什麼出發。", "失敗連連也別熄火，熱情才是續航力。", "今天的安逸，常常要用明天的代價還。", "人前從容，多半來自人後的死磕。", "沒走過低谷，很難測出自己的極限。", "熬得住安靜，才接得住熱鬧。", "路上有刺很正常，重點是別停下腳步。", "天黑路滑，人心比導航還難測。", "人坐在工位上，靈魂可能已經放假了。", "別人有靠山，我有靠牆的勇氣。", "只要你不尷尬，尷尬的就是空氣。", "沒立刻發達沒關係，能準時下班就很棒。", "偶爾擺爛一下，才知道什麼叫清醒。", "把事想得太複雜，有時只是戲太多。", "努力未必秒成功，但不努力真的滿輕鬆。", "衰事佔一半，另一半看你怎麼接招。", "開會別跟我聊情懷，我只想看準時散會。", "好運總會降臨，只是排隊順序不一定輪到你。", "命運又洗牌了，好在發牌權還在自己手裡。", "薪水像衛生紙，看著有厚度，用起來超快。", "賺錢是為了生活，別讓帳單替你做主。", "鬧鐘響了還能多睡半小時，堪稱微幸福。", "情緒失控時，給再多資源也容易搞砸。", "年少想拯救世界，長大只想先拯救睡眠。", "累到像快斷電時，先喝水再做決定。", "職場最怕的不是忙，而是忙完發現沒對焦。", "報告改到第 N 版，審美疲勞也是工傷。", "群組已讀不回，有時只是大家都在裝忙。", "專案能準時上線，就是奇蹟級 KPI。", "假日別排太滿，留白才是真充電。", "面對奧客與死線，深呼吸比回嘴省力。", "笑得出來，算是一種低成本防禦力。", "過去的翻篇了，活著的人還要往前走。", "吹散的是昨日，留下來的才算未來。", "真正的勇氣，是明知難贏仍選擇站出來。", "換個位置站，才有機會看懂對方的難處。", "良心不該隨大流，那是最後的底線。", "滿地銅板時，別忘了抬頭看一眼月光。", "柴米油鹽之外，也值得留一點精神空間。", "愛需要耐心與溫柔，不靠計較撐長久。", "順境逆境都保有一點感恩，心會穩很多。", "焦慮解決不了問題，專注當下才有出路。", "遇見風浪時，記得自己不是孤身一人。", "盼望不是盲目樂觀，而是撐過黑夜的底氣。", "凡事多一分善意，做事比較不容易走偏。", "靜下心聽見自己，比吵鬧更容易找到方向。", "棋局沒有悔棋，落子前多想一步。", "溪流繞過石頭，最後還是會匯進大海。", "蠟燭燃盡前，曾把周圍照得通亮。", "雲散了會再聚，日子總會迎來晴天。", "找藉口很容易，找解法才值錢。", "種子要多撒幾顆，收成才不會單薄。", "處境再難，別讓心先投降。", "苦澀時去學點新東西，底氣會變厚。", "門敲得夠久，總有人會聽見。", "相信自己能做到，往往是起點。", "汗水不會白流，總會在某個時刻兌現。"];
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function el(id) { return document.getElementById(id); }
+  function dateKey(y, m, d) { return '' + y + pad(m + 1) + pad(d); }
+
+  // ---- Daily quote: random on load, re-drawn after midnight ----
+  var lastQuoteIdx = -1;
+  function drawQuote() {
+    var idx;
+    do { idx = Math.floor(Math.random() * QUOTES.length); }
+    while (QUOTES.length > 1 && idx === lastQuoteIdx);
+    lastQuoteIdx = idx;
+    el('quote').textContent = QUOTES[idx];
+  }
+
+  // ---- Calendar ----
+  var viewYear, viewMonth, returnTimer = null, footOverride = null;
+  function isCurrentMonth(now) { return viewYear === now.getFullYear() && viewMonth === now.getMonth(); }
+
+  function nextHolidayText(now) {
+    var todayKey = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    var keys = Object.keys(HOLIDAYS).sort();
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i] >= todayKey) {
+        var k = keys[i];
+        return '下個假期 ' + parseInt(k.slice(4, 6), 10) + '月' + parseInt(k.slice(6, 8), 10) + '日 ' + HOLIDAYS[k];
+      }
+    }
+    return '';
+  }
+
+  function renderCalendar() {
+    var now = new Date();
+    el('cal-title').textContent = viewYear + '年' + (viewMonth + 1) + '月';
+    el('cal-today-btn').style.display = isCurrentMonth(now) ? 'none' : 'block';
+    var firstDow = new Date(viewYear, viewMonth, 1).getDay();
+    var days = new Date(viewYear, viewMonth + 1, 0).getDate();
+    var html = '';
+    for (var i = 0; i < 7; i++) html += '<div class="dow' + (i === 0 ? ' sun' : '') + '">' + DOW[i] + '</div>';
+    for (var b = 0; b < firstDow; b++) html += '<div class="day blank"><span class="num">0</span></div>';
+    for (var d = 1; d <= days; d++) {
+      var dow = new Date(viewYear, viewMonth, d).getDay();
+      var key = dateKey(viewYear, viewMonth, d);
+      var holiday = HOLIDAYS[key];
+      var isToday = isCurrentMonth(now) && d === now.getDate();
+      var cls = 'day' + (dow === 0 ? ' sun' : '') + (holiday ? ' holiday' : '') + (isToday ? ' today' : '');
+      html += '<div class="' + cls + '" data-day="' + d + '">'
+        + (isToday ? '<div class="circle"></div>' : '')
+        + '<span class="num">' + d + '</span>'
+        + (holiday ? '<div class="dot"></div>' : '')
+        + '</div>';
+    }
+    // Pad to 6 rows so the grid height never jumps.
+    var cells = firstDow + days;
+    for (var p = cells; p < 42; p++) html += '<div class="day blank"><span class="num">0</span></div>';
+    el('cal-grid').innerHTML = html;
+    el('cal-foot').textContent = footOverride || nextHolidayText(now);
+  }
+
+  function scheduleReturn() {
+    if (returnTimer) clearTimeout(returnTimer);
+    returnTimer = setTimeout(function () {
+      var now = new Date();
+      viewYear = now.getFullYear(); viewMonth = now.getMonth();
+      footOverride = null;
+      renderCalendar();
+    }, 60000);
+  }
+  function shiftMonth(delta) {
+    viewMonth += delta;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    footOverride = null;
+    renderCalendar();
+    scheduleReturn();
+  }
+  el('cal-prev').addEventListener('click', function () { shiftMonth(-1); });
+  el('cal-next').addEventListener('click', function () { shiftMonth(1); });
+  el('cal-today-btn').addEventListener('click', function () {
+    var now = new Date();
+    viewYear = now.getFullYear(); viewMonth = now.getMonth();
+    footOverride = null;
+    renderCalendar();
+  });
+  el('cal-grid').addEventListener('click', function (ev) {
+    var node = ev.target;
+    while (node && !(node.className && (' ' + node.className + ' ').indexOf(' day ') >= 0)) node = node.parentNode;
+    if (!node || !node.getAttribute('data-day')) return;
+    var d = parseInt(node.getAttribute('data-day'), 10);
+    var name = HOLIDAYS[dateKey(viewYear, viewMonth, d)];
+    footOverride = name ? ((viewMonth + 1) + '月' + d + '日 ' + name) : null;
+    renderCalendar();
+    scheduleReturn();
+  });
+
+  // ---- Clock + night dimming (00:00-07:00) ----
+  var lastDateKey = '';
+  function tick() {
+    var now = new Date();
+    el('time').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    var key = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    if (key !== lastDateKey) {
+      var first = lastDateKey === '';
+      lastDateKey = key;
+      if (first) { viewYear = now.getFullYear(); viewMonth = now.getMonth(); }
+      else if (isCurrentMonth(new Date(now.getTime() - 86400000))) {
+        viewYear = now.getFullYear(); viewMonth = now.getMonth();
+      }
+      footOverride = null;
+      renderCalendar();
+      if (!first) { drawQuote(); loadWeather(); }
+    }
+    var h = now.getHours();
+    document.body.className = (h >= 0 && h < 7) ? 'night' : '';
+  }
+
+  // Burn-in protection: shift the whole stage a few px every 3 minutes.
+  var shifts = [[0,0],[4,3],[-4,3],[4,-3],[-4,-3],[0,4],[0,-4]];
+  var shiftIdx = 0;
+  setInterval(function () {
+    shiftIdx = (shiftIdx + 1) % shifts.length;
+    el('stage').style.transform = 'translate(' + shifts[shiftIdx][0] + 'px,' + shifts[shiftIdx][1] + 'px)';
+  }, 3 * 60 * 1000);
+
+  // Keep the screen on where supported (needs a tap in Safari).
+  var wakeLock = null;
+  function requestWakeLock() {
+    if (!('wakeLock' in navigator) || wakeLock) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        lock.addEventListener('release', function () { wakeLock = null; });
+      }).catch(function () { /* Auto-Lock: Never is the fallback */ });
+    } catch (e) { /* ignore */ }
+  }
+  document.addEventListener('click', requestWakeLock);
+  document.addEventListener('touchend', requestWakeLock);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') requestWakeLock();
+  });
+
+  // ---- Weather ----
+  function getJSON(url, done) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 15000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { done(null, JSON.parse(xhr.responseText)); } catch (e) { done(e); }
+      } else done(new Error('HTTP ' + xhr.status));
+    };
+    xhr.ontimeout = function () { done(new Error('timeout')); };
+    xhr.onerror = function () { done(new Error('network')); };
+    xhr.send();
+  }
+  function findPlace(list, place) {
+    if (!list) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].place === place) return list[i];
+    return list.length ? list[0] : null;
+  }
+
+  var sunSvg = '<circle cx="20" cy="20" r="9" fill="#f2c94c" stroke="#2c302e" stroke-width="2.5"/>'
+    + '<g stroke="#2c302e" stroke-width="2.5" stroke-linecap="round">'
+    + '<line x1="20" y1="2" x2="20" y2="7"/><line x1="20" y1="33" x2="20" y2="38"/>'
+    + '<line x1="2" y1="20" x2="7" y2="20"/><line x1="33" y1="20" x2="38" y2="20"/>'
+    + '<line x1="7" y1="7" x2="11" y2="11"/><line x1="29" y1="29" x2="33" y2="33"/>'
+    + '<line x1="33" y1="7" x2="29" y2="11"/><line x1="11" y1="29" x2="7" y2="33"/></g>';
+  function cloudSvg(cx, cy, s) {
+    return '<path d="M' + (cx - 13 * s) + ' ' + (cy + 7 * s)
+      + ' a' + (8 * s) + ' ' + (8 * s) + ' 0 0 1 ' + (1 * s) + ' ' + (-15.9 * s)
+      + ' a' + (10 * s) + ' ' + (10 * s) + ' 0 0 1 ' + (19 * s) + ' ' + (-2 * s)
+      + ' a' + (7.5 * s) + ' ' + (7.5 * s) + ' 0 0 1 ' + (-2 * s) + ' ' + (14.9 * s)
+      + ' z" fill="#fffdf7" stroke="#2c302e" stroke-width="2.5" stroke-linejoin="round"/>';
+  }
+  function rainSvg() {
+    return '<g stroke="#4a7fb5" stroke-width="3" stroke-linecap="round">'
+      + '<line x1="13" y1="30" x2="11" y2="37"/><line x1="21" y1="30" x2="19" y2="37"/>'
+      + '<line x1="29" y1="30" x2="27" y2="37"/></g>';
+  }
+  function iconFor(forecast) {
+    var text = forecast.forecastWeather || '';
+    var code = forecast.ForecastIcon;
+    var kind;
+    if (text.indexOf('雷暴') >= 0) kind = 'thunder';
+    else if (/雨/.test(text) && /(陽光|天晴)/.test(text)) kind = 'sun-rain';
+    else if (/雨/.test(text)) kind = 'rain';
+    else if (/(陽光|天晴)/.test(text) && /雲/.test(text)) kind = 'sun-cloud';
+    else if (/(陽光|天晴)/.test(text)) kind = 'sun';
+    else if (/雲/.test(text)) kind = 'cloud';
+    else if (code === 50 || code === 51 || code === 52) kind = 'sun';
+    else if (code === 53 || code === 54) kind = 'sun-rain';
+    else if (code === 60 || code === 61) kind = 'cloud';
+    else if (code === 62 || code === 63 || code === 64) kind = 'rain';
+    else if (code === 65) kind = 'thunder';
+    else kind = 'cloud';
+    var inner = '';
+    if (kind === 'sun') inner = sunSvg;
+    else if (kind === 'cloud') inner = cloudSvg(20, 18, 1);
+    else if (kind === 'rain') inner = cloudSvg(20, 15, 0.95) + rainSvg();
+    else if (kind === 'sun-cloud') inner = '<g transform="translate(-6,-7) scale(0.72)">' + sunSvg + '</g>' + cloudSvg(24, 22, 0.9);
+    else if (kind === 'sun-rain') inner = '<g transform="translate(-6,-7) scale(0.72)">' + sunSvg + '</g>' + cloudSvg(24, 19, 0.9) + rainSvg();
+    else if (kind === 'thunder') inner = cloudSvg(20, 15, 0.95)
+      + '<path d="M22 26 L16 36 L21 36 L18 42 L27 31 L22 31 Z" fill="#f2c94c" stroke="#2c302e" stroke-width="1.8" stroke-linejoin="round"/>';
+    return '<svg viewBox="0 0 40 44" aria-hidden="true">' + inner + '</svg>';
+  }
+
+  var haveWeather = false, todayRange = null, humidity = null;
+  function renderSub() {
+    var parts = [];
+    if (humidity !== null) parts.push('濕度 ' + humidity + '%');
+    if (todayRange) parts.push('今日 ' + todayRange[0] + '–' + todayRange[1] + '°');
+    el('wx-sub').textContent = parts.length ? parts.join(' · ') : '天氣載入中…';
+  }
+
+  var HKO = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php';
+  function loadWeather() {
+    getJSON(HKO + '?dataType=rhrread&lang=tc', function (err, data) {
+      if (err || !data) {
+        if (!haveWeather) el('wx-sub').textContent = '天氣暫時載入唔到';
+        return;
+      }
+      var temp = findPlace(data.temperature && data.temperature.data, '香港天文台');
+      var hum = findPlace(data.humidity && data.humidity.data, '香港天文台');
+      if (temp) { el('wx-big').textContent = '香港 ' + temp.value + '°C'; haveWeather = true; }
+      if (hum) humidity = hum.value;
+      renderSub();
+      var warn = data.warningMessage;
+      if (warn && warn.length) {
+        el('warning').textContent = (typeof warn === 'string') ? warn : warn.join(' ');
+        el('warning').style.display = 'block';
+      } else el('warning').style.display = 'none';
+    });
+
+    getJSON(HKO + '?dataType=fnd&lang=tc', function (err, data) {
+      if (err || !data || !data.weatherForecast) return;
+      var days = data.weatherForecast.slice(0, 7);
+      var html = '';
+      days.forEach(function (f) {
+        var y = parseInt(f.forecastDate.slice(0, 4), 10);
+        var m = parseInt(f.forecastDate.slice(4, 6), 10);
+        var d = parseInt(f.forecastDate.slice(6, 8), 10);
+        var dow = DOW[new Date(y, m - 1, d).getDay()];
+        html += '<div class="wx-day"><div class="dow">星期' + dow + '</div>'
+          + '<div class="date">' + m + '/' + d + '</div>'
+          + '<div class="icon">' + iconFor(f) + '</div>'
+          + '<div class="range">' + f.forecastMintemp.value + '–' + f.forecastMaxtemp.value + '°</div></div>';
+      });
+      el('wx-days').innerHTML = html;
+    });
+
+    // Today's range: HKO forecast starts tomorrow, so use Open-Meteo.
+    getJSON('https://api.open-meteo.com/v1/forecast?latitude=22.302&longitude=114.174'
+      + '&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FHong_Kong&forecast_days=2',
+      function (err, data) {
+        if (err || !data || !data.daily) return;
+        var now = new Date();
+        var todayStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+        var idx = data.daily.time.indexOf(todayStr);
+        if (idx < 0) return;
+        todayRange = [Math.round(data.daily.temperature_2m_min[idx]),
+                      Math.round(data.daily.temperature_2m_max[idx])];
+        renderSub();
+      });
+  }
+
+  drawQuote();
+  tick();
+  setInterval(tick, 1000);
+  loadWeather();
+  setInterval(loadWeather, 15 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
