@@ -48,7 +48,7 @@
     width: 100%; height: 100%; min-height: 0; overflow: hidden; position: relative; background: #efe9dc; border: 2px solid #2c302e; border-radius: 20px;
     padding: calc(var(--u) * 23.4) calc(var(--u) * 27.0); display: flex; flex-direction: column;
   }
-  .cal-head { display: flex; align-items: center; gap: calc(var(--u) * 14.4); margin-bottom: calc(var(--u) * 12.6); }
+  .cal-head { display: flex; align-items: center; gap: calc(var(--u) * 14.4); margin-bottom: calc(var(--u) * 30); }
   #cal-title { font-size: calc(var(--u) * 36.0); font-weight: 800; letter-spacing: 0.04em; }
   .cal-btn { cursor: pointer;
     font: inherit; font-size: calc(var(--u) * 30.6); font-weight: 800; line-height: 1;
@@ -100,12 +100,12 @@
   .cal-grid .day.holiday.has-custom .dot { transform: translateX(calc(-100% - calc(var(--u) * 5.0))); }
   #date-panel {
     display: none; position: fixed; inset: 0; z-index: 9999; transform: translateZ(0);
-    background: rgba(44,48,46,0.45); align-items: center; justify-content: center;
+    background: transparent; align-items: center; justify-content: center;
   }
   #date-panel.open { display: flex; }
   .date-card {
     background: #f6f4ef; border: 2px solid #2c302e; border-radius: 20px;
-    padding: calc(var(--u) * 24); width: calc(100% - calc(var(--u) * 24)); max-height: calc(100% - calc(var(--u) * 24)); overflow-y: auto;
+    padding: calc(var(--u) * 24); width: calc(100% - calc(var(--u) * 24)); height: calc(100% - calc(var(--u) * 24)); max-height: calc(100% - calc(var(--u) * 24)); overflow-y: auto;
   }
   .date-card h2 { font-size: calc(var(--u) * 32.4); margin-bottom: calc(var(--u) * 21.6); }
   .date-card label { display: block; font-size: calc(var(--u) * 23.4); font-weight: 750; margin: calc(var(--u) * 18.0) 0 calc(var(--u) * 7.2); }
@@ -208,7 +208,6 @@
 
 <div id="date-panel">
   <div class="date-card">
-    <h2>加日子</h2>
     <label for="date-from">由</label>
     <input type="date" id="date-from">
     <label for="date-to">至</label>
