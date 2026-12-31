@@ -149,6 +149,23 @@
   .wx-day .range { font-size: 2.7vmin; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .wx-loading { font-size: 3vmin; font-weight: 650; opacity: 0.7; }
 
+  @media (orientation: landscape) and (max-aspect-ratio: 3/2) {
+    .main { gap: 2.5vw; }
+    .left { flex: 1.05; }
+    .right { flex: 1; }
+    #time { font-size: min(16.5vw, 30vh); }
+    #cal-title { font-size: 4.6vmin; }
+    .cal-grid .day { font-size: 3.9vmin; }
+    .cal-grid .dow { font-size: 2.7vmin; }
+    #cal-foot { font-size: 2.8vmin; }
+    .weather { padding: 2.6vmin 3vmin; }
+    .wx-now .big { font-size: 5.4vmin; }
+    .wx-now .sub { font-size: 2.8vmin; }
+    .wx-day .dow { font-size: 2.7vmin; }
+    .wx-day .date { font-size: 2.4vmin; }
+    .wx-day .icon { height: 6.6vmin; }
+    .wx-day .range { font-size: 3.1vmin; }
+  }
   @media (orientation: portrait) {
     .main { flex-direction: column; gap: 2vmin; }
     .left { flex: none; align-items: center; text-align: center; padding-top: 1vmin; }
@@ -185,7 +202,7 @@
             <button class="cal-btn" id="cal-today-btn">今月</button>
           </div>
           <div class="cal-grid" id="cal-grid"></div>
-          <div class="cal-foot-row"><div id="cal-foot"></div><button type="button" class="cal-btn" id="cal-add-btn">＋日子</button></div>
+          <div class="cal-foot-row"><div id="cal-foot"></div><button type="button" class="cal-btn" id="cal-add-btn" onclick="window.__openDatePanel && window.__openDatePanel()">＋日子</button></div>
         </div>
       </section>
     </div>
@@ -380,6 +397,7 @@
     renderDateList();
     el('date-panel').className = 'open';
   }
+  window.__openDatePanel = openDatePanel;
   el('cal-add-btn').addEventListener('click', openDatePanel);
   el('cal-add-btn').addEventListener('touchend', function (ev) { ev.preventDefault(); openDatePanel(); });
   el('date-cancel').addEventListener('click', function () { el('date-panel').style.display = 'none'; el('date-panel').className = ''; });
