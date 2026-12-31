@@ -375,7 +375,9 @@
     });
     el('date-list').innerHTML = html;
   }
+  var panelOpenedAt = 0;
   function openDatePanel() {
+    panelOpenedAt = Date.now();
     document.body.appendChild(el('date-panel'));
     el('date-panel').style.display = 'flex';
     el('date-panel').className = 'open';
@@ -391,7 +393,7 @@
   el('cal-add-btn').addEventListener('click', openDatePanel);
   el('date-cancel').addEventListener('click', function () { el('date-panel').style.display = 'none'; el('date-panel').className = ''; });
   el('date-panel').addEventListener('click', function (ev) {
-    if (ev.target === el('date-panel')) { el('date-panel').style.display = 'none'; el('date-panel').className = ''; }
+    if (ev.target === el('date-panel') && Date.now() - panelOpenedAt > 700) { el('date-panel').style.display = 'none'; el('date-panel').className = ''; }
   });
   el('date-from').addEventListener('change', function () {
     if (el('date-to').value < el('date-from').value) el('date-to').value = el('date-from').value;
