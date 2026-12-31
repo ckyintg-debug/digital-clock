@@ -79,7 +79,9 @@
   .cal-grid .day.today .dot { bottom: 16%; }
   .cal-grid .day.blank { visibility: hidden; }
   #cal-foot { font-size: 2.4vmin; font-weight: 650; opacity: 0.85; padding-top: 1.2vmin; min-height: 4.6vmin; line-height: 1.5; }
-  #cal-add-btn { width: auto; padding: 0 2vmin; font-size: 2.4vmin; margin-left: auto; }
+  #cal-add-btn { width: auto; padding: 0 2vmin; font-size: 2.4vmin; flex: none; align-self: flex-end; }
+  .cal-foot-row { display: flex; align-items: flex-end; gap: 2vmin; }
+  .cal-foot-row #cal-foot { flex: 1; min-width: 0; }
   .cal-grid .day .cdot {
     position: absolute; left: 50%; bottom: 12%; transform: translateX(0.55vmin);
     width: 0.85vmin; height: 0.85vmin; min-width: 5px; min-height: 5px;
@@ -177,10 +179,9 @@
             <div id="cal-title"></div>
             <button class="cal-btn" id="cal-next" aria-label="下個月">›</button>
             <button class="cal-btn" id="cal-today-btn">今月</button>
-            <button class="cal-btn" id="cal-add-btn">＋日子</button>
           </div>
           <div class="cal-grid" id="cal-grid"></div>
-          <div id="cal-foot"></div>
+          <div class="cal-foot-row"><div id="cal-foot"></div><button class="cal-btn" id="cal-add-btn">＋日子</button></div>
         </div>
       </section>
     </div>
@@ -264,7 +265,7 @@
       if (a.holiday !== b.holiday) return a.holiday ? 1 : -1;
       return a.start < b.start ? -1 : 1;
     });
-    return events.slice(0, 2).map(function (e) {
+    return events.slice(0, 1).map(function (e) {
       var when;
       if (e.start < todayKey) when = '進行中（至' + keyToLabel(e.end) + '）';
       else if (e.start === e.end) when = keyToLabel(e.start);
