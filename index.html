@@ -78,7 +78,50 @@
   .cal-grid .day.today .num { font-weight: 900; font-size: 0.82em; }
   .cal-grid .day.today .dot { bottom: 16%; }
   .cal-grid .day.blank { visibility: hidden; }
-  #cal-foot { font-size: 2.4vmin; font-weight: 650; opacity: 0.75; padding-top: 1.2vmin; min-height: 4.6vmin; }
+  #cal-foot { font-size: 2.4vmin; font-weight: 650; opacity: 0.85; padding-top: 1.2vmin; min-height: 4.6vmin; line-height: 1.5; }
+  #cal-add-btn { width: auto; padding: 0 2vmin; font-size: 2.4vmin; margin-left: auto; }
+  .cal-grid .day .cdot {
+    position: absolute; left: 50%; bottom: 12%; transform: translateX(0.55vmin);
+    width: 0.85vmin; height: 0.85vmin; min-width: 5px; min-height: 5px;
+    border-radius: 50%; background: #2f6f8f; z-index: 1;
+  }
+  .cal-grid .day.holiday .cdot { transform: translateX(0.9vmin); }
+  .cal-grid .day.holiday .dot { transform: translateX(calc(-100% - 0.35vmin)); }
+  #date-panel {
+    display: none; position: fixed; inset: 0; z-index: 50;
+    background: rgba(44,48,46,0.45); align-items: center; justify-content: center;
+  }
+  #date-panel.open { display: flex; }
+  .date-card {
+    background: #f6f4ef; border: 2px solid #2c302e; border-radius: 20px;
+    padding: 3.2vmin; width: min(560px, 92vw); max-height: 90vh; overflow-y: auto;
+  }
+  .date-card h2 { font-size: 3.6vmin; margin-bottom: 2.4vmin; }
+  .date-card label { display: block; font-size: 2.6vmin; font-weight: 750; margin: 2vmin 0 0.8vmin; }
+  .date-card input {
+    font: inherit; font-size: 3vmin; width: 100%; padding: 1.4vmin 1.8vmin;
+    border: 2px solid #2c302e; border-radius: 12px; background: #fffdf7; color: #2c302e;
+  }
+  .date-actions { display: flex; gap: 2vmin; margin-top: 3vmin; }
+  .date-actions button {
+    font: inherit; font-size: 2.8vmin; font-weight: 800; flex: 1;
+    padding: 1.6vmin; border: 2px solid #2c302e; border-radius: 99px; cursor: pointer;
+    background: #fffdf7; color: #2c302e;
+  }
+  .date-actions button.primary { background: #2c302e; color: #f6f4ef; }
+  #date-list { margin-top: 3vmin; }
+  #date-list h3 { font-size: 2.8vmin; margin-bottom: 1.4vmin; }
+  .date-item {
+    display: flex; align-items: center; gap: 2vmin; font-size: 2.7vmin;
+    padding: 1.2vmin 0; border-top: 1px solid #d8d2c2; font-variant-numeric: tabular-nums;
+  }
+  .date-item .grow { flex: 1; }
+  .date-item button {
+    font: inherit; font-size: 2.4vmin; font-weight: 800; cursor: pointer;
+    border: 2px solid #2c302e; border-radius: 99px; background: #fffdf7; color: #c0392b;
+    padding: 0.6vmin 1.8vmin;
+  }
+  #date-error { color: #c0392b; font-size: 2.5vmin; font-weight: 700; margin-top: 1.6vmin; min-height: 3.4vmin; }
 
   #warning {
     display: none; background: #2c302e; color: #f6f4ef;
@@ -134,6 +177,7 @@
             <div id="cal-title"></div>
             <button class="cal-btn" id="cal-next" aria-label="下個月">›</button>
             <button class="cal-btn" id="cal-today-btn">今月</button>
+            <button class="cal-btn" id="cal-add-btn">＋日子</button>
           </div>
           <div class="cal-grid" id="cal-grid"></div>
           <div id="cal-foot"></div>
@@ -152,6 +196,24 @@
   </div>
 </div>
 
+<div id="date-panel">
+  <div class="date-card">
+    <h2>加日子</h2>
+    <label for="date-from">由</label>
+    <input type="date" id="date-from">
+    <label for="date-to">至</label>
+    <input type="date" id="date-to">
+    <label for="date-desc">描述</label>
+    <input type="text" id="date-desc" maxlength="40" placeholder="例如：放假">
+    <div id="date-error"></div>
+    <div class="date-actions">
+      <button id="date-cancel">取消</button>
+      <button id="date-save" class="primary">儲存</button>
+    </div>
+    <div id="date-list"></div>
+  </div>
+</div>
+
 <script>
 (function () {
   var DOW = ['日','一','二','三','四','五','六'];
@@ -165,16 +227,51 @@
   var viewYear, viewMonth, returnTimer = null, footOverride = null;
   function isCurrentMonth(now) { return viewYear === now.getFullYear() && viewMonth === now.getMonth(); }
 
-  function nextHolidayText(now) {
-    var todayKey = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
-    var keys = Object.keys(HOLIDAYS).sort();
-    for (var i = 0; i < keys.length; i++) {
-      if (keys[i] >= todayKey) {
-        var k = keys[i];
-        return '下個假期 ' + parseInt(k.slice(4, 6), 10) + '月' + parseInt(k.slice(6, 8), 10) + '日 ' + HOLIDAYS[k];
-      }
+  var CUSTOM_KEY = 'digitalClockCustomDates';
+  function loadCustomDates() {
+    try {
+      var raw = localStorage.getItem(CUSTOM_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveCustomDates(arr) {
+    try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(arr)); } catch (e) { /* storage unavailable */ }
+  }
+  function keyToLabel(k) {
+    return parseInt(k.slice(4, 6), 10) + '月' + parseInt(k.slice(6, 8), 10) + '日';
+  }
+  function customOnDay(key) {
+    var arr = loadCustomDates();
+    for (var i = 0; i < arr.length; i++) {
+      if (key >= arr[i].from && key <= arr[i].to) return arr[i];
     }
-    return '';
+    return null;
+  }
+  function upcomingText(now) {
+    var todayKey = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    var events = [];
+    Object.keys(HOLIDAYS).forEach(function (k) {
+      if (k >= todayKey) events.push({ start: k, end: k, label: HOLIDAYS[k], holiday: true });
+    });
+    loadCustomDates().forEach(function (c) {
+      if (c.to >= todayKey) events.push({ start: c.from, end: c.to, label: c.desc, holiday: false });
+    });
+    events.sort(function (a, b) {
+      var sa = a.start < todayKey ? todayKey : a.start;
+      var sb = b.start < todayKey ? todayKey : b.start;
+      if (sa !== sb) return sa < sb ? -1 : 1;
+      if (a.holiday !== b.holiday) return a.holiday ? 1 : -1;
+      return a.start < b.start ? -1 : 1;
+    });
+    return events.slice(0, 2).map(function (e) {
+      var when;
+      if (e.start < todayKey) when = '進行中（至' + keyToLabel(e.end) + '）';
+      else if (e.start === e.end) when = keyToLabel(e.start);
+      else when = keyToLabel(e.start) + '–' + keyToLabel(e.end);
+      var line = when + ' ' + e.label.replace(/</g, '&lt;') + (e.holiday ? '（假期）' : '');
+      return e.holiday ? line : '<span style="color:#2f6f8f;font-weight:800">' + line + '</span>';
+    }).join('<br>');
   }
 
   function renderCalendar() {
@@ -190,19 +287,22 @@
       var dow = new Date(viewYear, viewMonth, d).getDay();
       var key = dateKey(viewYear, viewMonth, d);
       var holiday = HOLIDAYS[key];
+      var custom = customOnDay(key);
       var isToday = isCurrentMonth(now) && d === now.getDate();
       var cls = 'day' + (dow === 0 ? ' sun' : '') + (holiday ? ' holiday' : '') + (isToday ? ' today' : '');
       html += '<div class="' + cls + '" data-day="' + d + '">'
         + (isToday ? '<div class="circle"></div>' : '')
         + '<span class="num">' + d + '</span>'
         + (holiday ? '<div class="dot"></div>' : '')
+        + (custom ? '<div class="cdot"></div>' : '')
         + '</div>';
     }
     // Pad to 6 rows so the grid height never jumps.
     var cells = firstDow + days;
     for (var p = cells; p < 42; p++) html += '<div class="day blank"><span class="num">0</span></div>';
     el('cal-grid').innerHTML = html;
-    el('cal-foot').textContent = footOverride || nextHolidayText(now);
+    if (footOverride) el('cal-foot').textContent = footOverride;
+    else el('cal-foot').innerHTML = upcomingText(now);
   }
 
   function scheduleReturn() {
@@ -235,10 +335,67 @@
     while (node && !(node.className && (' ' + node.className + ' ').indexOf(' day ') >= 0)) node = node.parentNode;
     if (!node || !node.getAttribute('data-day')) return;
     var d = parseInt(node.getAttribute('data-day'), 10);
-    var name = HOLIDAYS[dateKey(viewYear, viewMonth, d)];
-    footOverride = name ? ((viewMonth + 1) + '月' + d + '日 ' + name) : null;
+    var k2 = dateKey(viewYear, viewMonth, d);
+    var parts = [];
+    if (HOLIDAYS[k2]) parts.push(HOLIDAYS[k2]);
+    var cust = customOnDay(k2);
+    if (cust) parts.push(cust.desc);
+    footOverride = parts.length ? ((viewMonth + 1) + '月' + d + '日 ' + parts.join(' · ')) : null;
     renderCalendar();
     scheduleReturn();
+  });
+
+  // ---- Add custom dates panel ----
+  function inputDateValue(now) {
+    return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  }
+  function renderDateList() {
+    var arr = loadCustomDates().slice().sort(function (a, b) { return a.from < b.from ? -1 : 1; });
+    if (!arr.length) { el('date-list').innerHTML = ''; return; }
+    var html = '<h3>我的日子</h3>';
+    arr.forEach(function (c) {
+      var when = c.from === c.to ? keyToLabel(c.from) : keyToLabel(c.from) + '–' + keyToLabel(c.to);
+      html += '<div class="date-item"><span class="grow">' + when + ' ' + c.desc.replace(/</g, '&lt;') + '</span>'
+        + '<button data-del="' + c.id + '">刪除</button></div>';
+    });
+    el('date-list').innerHTML = html;
+  }
+  el('cal-add-btn').addEventListener('click', function () {
+    var now = new Date();
+    el('date-from').value = inputDateValue(now);
+    el('date-to').value = inputDateValue(now);
+    el('date-desc').value = '';
+    el('date-error').textContent = '';
+    renderDateList();
+    el('date-panel').className = 'open';
+  });
+  el('date-cancel').addEventListener('click', function () { el('date-panel').className = ''; });
+  el('date-panel').addEventListener('click', function (ev) {
+    if (ev.target === el('date-panel')) el('date-panel').className = '';
+  });
+  el('date-from').addEventListener('change', function () {
+    if (el('date-to').value < el('date-from').value) el('date-to').value = el('date-from').value;
+  });
+  el('date-save').addEventListener('click', function () {
+    var from = el('date-from').value.replace(/-/g, '');
+    var to = el('date-to').value.replace(/-/g, '');
+    var desc = el('date-desc').value.trim();
+    if (!from || !to) { el('date-error').textContent = '請揀日期'; return; }
+    if (to < from) { el('date-error').textContent = '「至」唔可以早過「由」'; return; }
+    if (!desc) { el('date-error').textContent = '請填描述'; return; }
+    var arr = loadCustomDates();
+    arr.push({ id: Date.now(), from: from, to: to, desc: desc });
+    saveCustomDates(arr);
+    el('date-panel').className = '';
+    footOverride = null;
+    renderCalendar();
+  });
+  el('date-list').addEventListener('click', function (ev) {
+    var id = ev.target.getAttribute && ev.target.getAttribute('data-del');
+    if (!id) return;
+    saveCustomDates(loadCustomDates().filter(function (c) { return String(c.id) !== id; }));
+    renderDateList();
+    renderCalendar();
   });
 
   // ---- Clock + night dimming (00:00-07:00) ----
