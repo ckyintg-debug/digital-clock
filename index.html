@@ -30,7 +30,7 @@
              max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
     transition: transform 2s ease;
   }
-  .layout { height: 100%; display: flex; flex-direction: column; gap: 2.2vmin; }
+  .layout { height: 100%; display: flex; flex-direction: column; gap: 3.6vmin; }
   .main { flex: 1; display: flex; gap: 3.5vw; align-items: stretch; min-height: 0; }
   .left { flex: 1.3; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
   .right { flex: 0.85; display: flex; min-width: 0; }
@@ -94,7 +94,7 @@
   .cal-grid .day.holiday .cdot { transform: translateX(0.9vmin); }
   .cal-grid .day.holiday .dot { transform: translateX(calc(-100% - 0.35vmin)); }
   #date-panel {
-    display: none; position: fixed; inset: 0; z-index: 50;
+    display: none; position: fixed; inset: 0; z-index: 999;
     background: rgba(44,48,46,0.45); align-items: center; justify-content: center;
   }
   #date-panel.open { display: flex; }
@@ -185,7 +185,7 @@
             <button class="cal-btn" id="cal-today-btn">今月</button>
           </div>
           <div class="cal-grid" id="cal-grid"></div>
-          <div class="cal-foot-row"><div id="cal-foot"></div><button class="cal-btn" id="cal-add-btn">＋日子</button></div>
+          <div class="cal-foot-row"><div id="cal-foot"></div><button type="button" class="cal-btn" id="cal-add-btn">＋日子</button></div>
         </div>
       </section>
     </div>
@@ -327,8 +327,12 @@
     renderCalendar();
     scheduleReturn();
   }
-  el('cal-prev').addEventListener('click', function () { shiftMonth(-1); });
-  el('cal-next').addEventListener('click', function () { shiftMonth(1); });
+  function onTap(node, fn) {
+    node.addEventListener('click', fn);
+    node.addEventListener('touchend', function (ev) { ev.preventDefault(); fn(ev); });
+  }
+  onTap(el('cal-prev'), function () { shiftMonth(-1); });
+  onTap(el('cal-next'), function () { shiftMonth(1); });
   el('cal-today-btn').addEventListener('click', function () {
     var now = new Date();
     viewYear = now.getFullYear(); viewMonth = now.getMonth();
@@ -365,7 +369,7 @@
     });
     el('date-list').innerHTML = html;
   }
-  el('cal-add-btn').addEventListener('click', function () {
+  function openDatePanel() {
     var now = new Date();
     el('date-from').value = inputDateValue(now);
     el('date-to').value = inputDateValue(now);
@@ -373,7 +377,9 @@
     el('date-error').textContent = '';
     renderDateList();
     el('date-panel').className = 'open';
-  });
+  }
+  el('cal-add-btn').addEventListener('click', openDatePanel);
+  el('cal-add-btn').addEventListener('touchend', function (ev) { ev.preventDefault(); openDatePanel(); });
   el('date-cancel').addEventListener('click', function () { el('date-panel').className = ''; });
   el('date-panel').addEventListener('click', function (ev) {
     if (ev.target === el('date-panel')) el('date-panel').className = '';
