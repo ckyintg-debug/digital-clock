@@ -137,14 +137,14 @@
     background: #efe9dc; border: 2px solid #2c302e; border-radius: 18px;
     padding: 2vmin 3vmin; display: flex; align-items: center; gap: 3vmin;
   }
-  .wx-now { flex: none; }
+  .wx-now { flex: none; padding-right: 1.5vmin; }
   .wx-now .big { font-size: 4.6vmin; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .wx-now .sub { font-size: 2.7vmin; font-weight: 650; opacity: 0.8; margin-top: 0.6vmin; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .wx-now .sub { font-size: 2.45vmin; font-weight: 650; opacity: 0.8; margin-top: 0.6vmin; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .wx-divider { flex: none; width: 2px; align-self: stretch; background: #2c302e; opacity: 0.35; border-radius: 99px; }
   .wx-days { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 1vmin; text-align: center; min-width: 0; }
   .wx-day .dow { font-size: 2.3vmin; font-weight: 800; opacity: 0.65; }
   .wx-day .date { font-size: 2.1vmin; opacity: 0.55; font-variant-numeric: tabular-nums; }
-  .wx-day .icon { height: 5.2vmin; display: flex; align-items: center; justify-content: center; }
+  .wx-day .icon { height: 5.6vmin; display: flex; align-items: center; justify-content: center; }
   .wx-day .icon svg { height: 100%; }
   .wx-day .range { font-size: 2.7vmin; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .wx-loading { font-size: 3vmin; font-weight: 650; opacity: 0.7; }
@@ -518,7 +518,7 @@
     else if (kind === 'sun-rain') inner = '<g transform="translate(-6,-7) scale(0.72)">' + sunSvg + '</g>' + cloudSvg(24, 19, 0.9) + rainSvg();
     else if (kind === 'thunder') inner = cloudSvg(20, 15, 0.95)
       + '<path d="M22 26 L16 36 L21 36 L18 42 L27 31 L22 31 Z" fill="#f2c94c" stroke="#2c302e" stroke-width="1.8" stroke-linejoin="round"/>';
-    return '<svg viewBox="0 0 40 44" aria-hidden="true">' + inner + '</svg>';
+    return '<svg viewBox="-3 -3 46 50" aria-hidden="true">' + inner + '</svg>';
   }
 
   var haveWeather = false, todayRange = null, humidity = null;
