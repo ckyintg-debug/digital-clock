@@ -83,7 +83,7 @@
   .cal-grid .day.today .dot { bottom: 16%; }
   .cal-grid .day.blank { visibility: hidden; }
   #cal-foot { font-size: 2.4vmin; font-weight: 650; opacity: 0.85; padding-top: 1.2vmin; min-height: 4.6vmin; line-height: 1.5; }
-  #cal-add-btn { width: auto; padding: 0 2vmin; font-size: 2.4vmin; flex: none; align-self: flex-end; }
+  #cal-add-btn { width: auto; padding: 1.2vmin 2.6vmin; font-size: 2.6vmin; flex: none; align-self: flex-end; position: relative; z-index: 5; }
   .cal-foot-row { display: flex; align-items: flex-end; gap: 2vmin; }
   .cal-foot-row #cal-foot { flex: 1; min-width: 0; }
   .cal-grid .day .cdot {
@@ -370,6 +370,8 @@
     el('date-list').innerHTML = html;
   }
   function openDatePanel() {
+    el('date-panel').style.display = 'flex';
+    el('date-panel').className = 'open';
     var now = new Date();
     el('date-from').value = inputDateValue(now);
     el('date-to').value = inputDateValue(now);
@@ -380,9 +382,9 @@
   }
   el('cal-add-btn').addEventListener('click', openDatePanel);
   el('cal-add-btn').addEventListener('touchend', function (ev) { ev.preventDefault(); openDatePanel(); });
-  el('date-cancel').addEventListener('click', function () { el('date-panel').className = ''; });
+  el('date-cancel').addEventListener('click', function () { el('date-panel').style.display = 'none'; el('date-panel').className = ''; });
   el('date-panel').addEventListener('click', function (ev) {
-    if (ev.target === el('date-panel')) el('date-panel').className = '';
+    if (ev.target === el('date-panel')) { el('date-panel').style.display = 'none'; el('date-panel').className = ''; }
   });
   el('date-from').addEventListener('change', function () {
     if (el('date-to').value < el('date-from').value) el('date-to').value = el('date-from').value;
@@ -397,6 +399,7 @@
     var arr = loadCustomDates();
     arr.push({ id: Date.now(), from: from, to: to, desc: desc });
     saveCustomDates(arr);
+    el('date-panel').style.display = 'none';
     el('date-panel').className = '';
     footOverride = null;
     renderCalendar();
