@@ -758,7 +758,7 @@
 
   var DEST=[['屯門市廣場',22.391,113.976],['元朗 YOHO',22.445,114.035],['荃灣',22.371,114.113],['尖沙咀',22.298,114.172],['旺角',22.322,114.169],['觀塘',22.308,114.221],['沙田',22.382,114.187],['銅鑼灣',22.280,114.184],['中環',22.282,114.158],['機場',22.315,113.936]];
   function loadTraffic(){
-    Promise.all(DEST.map(function(d){
+    DEST.reduce(function(chain,d){return chain.then(function(rows){return (function(){
       return (function tryFetch(n){return fetch('https://tdas-api.hkemobility.gov.hk/tdas/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start:{lat:22.412,long:113.978,buffer:500},end:{lat:d[1],long:d[2],buffer:500}})})
       .then(function(r){return r.json()}).then(function(j){
         var eta=j.eta?j.eta.split(':'):null, mins=eta?(+eta[0]*60+ +eta[1]):null;
@@ -767,8 +767,7 @@
         var label=speed>=40?'暢通':(speed>=25?'慢車':'塞車');
         return '<div class="epl-row"><span style="color:'+col+'">●</span><span>'+d[0]+'</span><span style="margin-left:auto;color:'+col+'">'+(mins===null?'--':mins+' 分鐘')+' '+label+'</span></div>';
       }).catch(function(){if(n<2)return tryFetch(n+1);return '<div class="epl-row"><span>'+d[0]+'</span><span style="margin-left:auto">--</span></div>';});})(0);
-    })).then(function(rows){
-      el('traffic-grid').innerHTML=rows.join('');
+    })().then(function(row){rows.push(row);el('traffic-grid').innerHTML=rows.join('');return rows;});});},Promise.resolve([])).then(function(rows){
       var n=new Date(); el('traffic-sub').textContent='即時行車時間 · 更新 '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
     });
   }
