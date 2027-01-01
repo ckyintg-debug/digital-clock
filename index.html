@@ -756,7 +756,7 @@
   }
   loadEpl(); setInterval(loadEpl,6*60*60*1000);
 
-  var DEST=[['屯門市廣場',22.391,113.976],['元朗 YOHO',22.445,114.035],['荃灣',22.371,114.113],['尖沙咀',22.298,114.172],['旺角',22.322,114.169],['觀塘',22.308,114.221],['沙田',22.382,114.187],['銅鑼灣',22.280,114.184],['中環',22.282,114.158],['機場',22.315,113.936]];
+  var DEST=[['屯門市廣場',22.391,113.976],['元朗 YOHO',22.445,114.035],['荃灣',22.371,114.113],['尖沙咀',22.298,114.172],['銅鑼灣',22.280,114.184]];
   function loadTraffic(){
     DEST.reduce(function(chain,d){return chain.then(function(rows){return (function(){
       return (function tryFetch(n){return fetch('https://tdas-api.hkemobility.gov.hk/tdas/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start:{lat:22.412,long:113.978,buffer:500},end:{lat:d[1],long:d[2],buffer:500}})})
