@@ -58,12 +58,12 @@
   .wx-week .date { font-size:calc(var(--u)*30); opacity:.55; }
   .wx-week .icon { height:calc(var(--u)*110); } .wx-week .icon svg { height:100%; }
   .wx-week .range { font-size:calc(var(--u)*42); font-weight:800; white-space:nowrap; }
-  .main { flex: 1; display: flex; gap: calc(var(--u) * 32); padding: 0; align-items: stretch; min-height: 0; }
+  .main { flex: 1; display: flex; gap: 0; padding: 0; align-items: stretch; min-height: 0; }
   .left { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; overflow: hidden; gap: calc(var(--u) * 32); }
-  .right { flex: 1; display: flex; min-width: 0; min-height: 0; position: relative; z-index: 2; }
+  .right { flex: 1; margin-left: calc(var(--u) * 32); display: flex; min-width: 0; min-height: 0; position: relative; z-index: 2; }
 
   #time {
-    font-size: calc(var(--u) * 260); font-weight: 750; line-height: 0.95; letter-spacing: -0.03em;
+    font-size: calc(var(--u) * 310); font-weight: 750; line-height: 0.95; letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
   }
 
@@ -71,7 +71,7 @@
     width: 100%; height: 100%; min-height: 0; overflow: hidden; position: relative; background: #efe9dc; border: 2px solid #2c302e; border-radius: 20px;
     padding: calc(var(--u) * 92) calc(var(--u) * 27.0) calc(var(--u) * 23.4); display: flex; flex-direction: column;
   }
-  .cal-rings { position: absolute; top: calc(var(--u) * -14); left: 0; right: 0; display: flex; justify-content: space-evenly; pointer-events: none; z-index: 6; }
+  .cal-rings { position: absolute; top: calc(var(--u) * 8); left: 0; right: 0; display: flex; justify-content: space-evenly; pointer-events: none; z-index: 6; }
   .cal-rings span { width: calc(var(--u) * 30); height: calc(var(--u) * 30); border: calc(var(--u) * 5) solid #2c302e; border-radius: 50%; background: transparent; }
   .cal-card { overflow: visible; }
   @keyframes flipUp { 0% { transform: rotateX(0); opacity: 1; } 45% { transform: rotateX(-72deg); opacity: 0.25; } 55% { transform: rotateX(72deg); opacity: 0.25; } 100% { transform: rotateX(0); opacity: 1; } }
@@ -164,7 +164,7 @@
   }
   #date-error { color: #c0392b; font-size: calc(var(--u) * 22.5); font-weight: 700; margin-top: calc(var(--u) * 14.4); min-height: calc(var(--u) * 30.6); }
 
-  .weather { flex: 1; min-height: 0;
+  .weather { flex: 0 0 50%; min-height: 0;
     background: #efe9dc; border: 2px solid #2c302e; border-radius: 18px;
     padding: calc(var(--u) * 24) calc(var(--u) * 30); display: flex; flex-direction: column; justify-content: space-evenly; gap: calc(var(--u) * 16);
   }
