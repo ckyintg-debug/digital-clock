@@ -60,9 +60,9 @@
   .wx-week .range { font-size:calc(var(--u)*42); font-weight:800; white-space:nowrap; }
   .main { flex: 1; display: flex; gap: 0; padding: 0; align-items: stretch; min-height: 0; }
   .left { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; overflow: hidden; gap: calc(var(--u) * 32); }
-  .right { flex: 1; margin-left: calc(var(--u) * 32); display: flex; min-width: 0; min-height: 0; position: relative; z-index: 2; }
+  .right { flex: 1; margin-left: calc(var(--u) * 32); padding-top: calc(var(--u) * 28); display: flex; min-width: 0; min-height: 0; position: relative; z-index: 2; }
 
-  #time {
+  #time { margin-top: calc(var(--u) * 110);
     font-size: calc(var(--u) * 270); text-align:center; width:100%; font-weight: 750; line-height: 0.95; letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
   }
@@ -188,7 +188,7 @@
   @media (orientation: portrait) {
     .main { flex-direction: column; gap: calc(var(--u) * 18.0); }
     .left { flex: none; align-items: center; text-align: center; padding-top: calc(var(--u) * 9.0); }
-    #time { font-size: calc(var(--u) * 243); }
+    #time { margin-top: calc(var(--u) * 110); font-size: calc(var(--u) * 243); }
       .right { flex: 1; min-height: 0; }
     #cal-title { font-size: calc(var(--u) * 48.6); }
     .cal-grid .day { font-size: calc(var(--u) * 39.6); }
