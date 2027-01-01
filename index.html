@@ -39,6 +39,25 @@
       padding: calc(var(--u) * 52) calc(var(--u) * 32) calc(var(--u) * 27); }
   }
   .layout { height: 100%; display: flex; flex-direction: column; gap: 0; }
+  .pages { flex: 1; display: flex; overflow: hidden; min-height: 0; touch-action: pan-y; }
+  .page { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; transition: transform .35s ease; }
+  .dots { flex: none; display: flex; justify-content: center; gap: calc(var(--u)*14); padding-top: calc(var(--u)*14); }
+  .dots span { width: calc(var(--u)*14); height: calc(var(--u)*14); border-radius: 50%; background:#c9c0aa; cursor:pointer; }
+  .dots span.on { background:#2c302e; }
+  .theme-band { position:absolute; top:calc(var(--u)*6); left:calc(var(--u)*18); right:calc(var(--u)*18); height:calc(var(--u)*86); pointer-events:none; z-index:3; display:flex; justify-content:space-between; align-items:flex-start; }
+  .theme-band svg { height:100%; overflow:visible; }
+  .wx-page { flex:1; background:#efe9dc; border:2px solid #2c302e; border-radius:20px; padding:calc(var(--u)*36) calc(var(--u)*44); display:flex; flex-direction:column; justify-content:space-evenly; }
+  .wx-page .today { display:flex; align-items:center; justify-content:space-between; }
+  .wx-page .today .big { font-size:calc(var(--u)*120); font-weight:850; }
+  .wx-page .today .sub { font-size:calc(var(--u)*44); font-weight:650; opacity:.85; }
+  .wx-page .today .icon { width:calc(var(--u)*190); height:calc(var(--u)*190); }
+  .wx-page .today .icon svg { width:100%; height:100%; }
+  .wx-warn { align-self:flex-start; background:#2c302e; color:#f6f4ef; border-radius:99px; padding:calc(var(--u)*10) calc(var(--u)*26); font-size:calc(var(--u)*32); font-weight:750; display:none; }
+  .wx-week { display:grid; grid-template-columns:repeat(7,1fr); gap:calc(var(--u)*18); text-align:center; }
+  .wx-week .dow { font-size:calc(var(--u)*36); font-weight:800; opacity:.65; }
+  .wx-week .date { font-size:calc(var(--u)*30); opacity:.55; }
+  .wx-week .icon { height:calc(var(--u)*110); } .wx-week .icon svg { height:100%; }
+  .wx-week .range { font-size:calc(var(--u)*42); font-weight:800; white-space:nowrap; }
   .main { flex: 1; display: flex; gap: calc(var(--u) * 32); align-items: stretch; min-height: 0; }
   .left { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; overflow: hidden; gap: calc(var(--u) * 32); }
   .right { flex: 1; display: flex; min-width: 0; min-height: 0; position: relative; z-index: 2; }
@@ -50,7 +69,7 @@
 
   .cal-card {
     width: 100%; height: 100%; min-height: 0; overflow: hidden; position: relative; background: #efe9dc; border: 2px solid #2c302e; border-radius: 20px;
-    padding: calc(var(--u) * 23.4) calc(var(--u) * 27.0); display: flex; flex-direction: column;
+    padding: calc(var(--u) * 92) calc(var(--u) * 27.0) calc(var(--u) * 23.4); display: flex; flex-direction: column;
   }
   .cal-rings { position: absolute; top: calc(var(--u) * -14); left: 0; right: 0; display: flex; justify-content: space-evenly; pointer-events: none; z-index: 6; }
   .cal-rings span { width: calc(var(--u) * 30); height: calc(var(--u) * 30); border: calc(var(--u) * 5) solid #2c302e; border-radius: 50%; background: transparent; }
@@ -187,6 +206,8 @@
 <body>
 <div id="stage">
   <div class="layout">
+   <div class="pages" id="pages">
+    <div class="page" id="page-0">
     <div class="main">
       <section class="left">
         <div id="time">--:--</div>
@@ -202,7 +223,7 @@
       </section>
       <section class="right">
         <div class="cal-card">
-          <div class="cal-rings"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="theme-band" id="theme-band"></div><div class="cal-rings"><span></span><span></span><span></span><span></span><span></span></div>
           <div class="cal-head">
             <button class="cal-btn" id="cal-prev" aria-label="上個月">‹</button>
             <div id="cal-title"></div>
@@ -214,6 +235,16 @@
         </div>
       </section>
     </div>
+    </div>
+    <div class="page" id="page-1">
+      <div class="wx-page">
+        <div class="today"><div><div class="big" id="wxp-big">香港 --°C</div><div class="sub" id="wxp-sub">天氣載入中…</div></div><div class="icon" id="wxp-icon"></div></div>
+        <div class="wx-warn" id="wxp-warn"></div>
+        <div class="wx-week" id="wx-week"></div>
+      </div>
+    </div>
+   </div>
+   <div class="dots" id="dots"><span class="on"></span><span></span></div>
   </div>
 </div>
 
@@ -375,6 +406,7 @@
     if (HOLIDAYS[k2]) parts.push(HOLIDAYS[k2]);
     var cust = customOnDay(k2);
     if (cust) parts.push(cust.desc);
+    renderTheme(themeForKey(k2));
     footOverride = parts.length ? ((viewMonth + 1) + '月' + d + '日 ' + parts.join(' · ')) : null;
     renderCalendar();
     scheduleReturn();
@@ -561,7 +593,7 @@
     var parts = [];
     if (humidity !== null) parts.push('濕度 ' + humidity + '%');
     if (todayRange) parts.push('今日 ' + todayRange[0] + '–' + todayRange[1] + '°');
-    el('wx-sub').textContent = parts.length ? parts.join(' · ') : '天氣載入中…';
+    el('wx-sub').textContent = parts.length ? parts.join(' · ') : '天氣載入中…'; el('wxp-sub').textContent = el('wx-sub').textContent;
   }
 
   var HKO = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php';
@@ -573,10 +605,11 @@
       }
       var temp = findPlace(data.temperature && data.temperature.data, '香港天文台');
       var hum = findPlace(data.humidity && data.humidity.data, '香港天文台');
-      if (temp) { el('wx-big').textContent = '香港 ' + temp.value + '°C'; haveWeather = true; }
+      if (temp) { el('wx-big').textContent = '香港 ' + temp.value + '°C'; el('wxp-big').textContent = el('wx-big').textContent; haveWeather = true; }
       if (hum) humidity = hum.value;
       renderSub();
-      if (data.icon && data.icon.length) el('wx-today-icon').innerHTML = iconFor({ ForecastIcon: data.icon[0], forecastWeather: '' });
+      if (data.icon && data.icon.length) { el('wx-today-icon').innerHTML = iconFor({ ForecastIcon: data.icon[0], forecastWeather: '' }); el('wxp-icon').innerHTML = el('wx-today-icon').innerHTML; }
+      var warn=data.warningMessage; if(warn&&warn.length){var wt=(typeof warn==='string')?warn:warn.join(' '); el('wxp-warn').textContent=wt.split('。')[0].slice(0,18); el('wxp-warn').style.display='block';} else el('wxp-warn').style.display='none';
     });
 
     getJSON(HKO + '?dataType=fnd&lang=tc', function (err, data) {
@@ -593,6 +626,12 @@
           + '<div class="icon">' + iconFor(f) + '</div></div>';
       });
       el('wx-days').innerHTML = html;
+      var week='';
+      data.weatherForecast.slice(0,7).forEach(function(f){
+        var y=parseInt(f.forecastDate.slice(0,4),10),m=parseInt(f.forecastDate.slice(4,6),10),d=parseInt(f.forecastDate.slice(6,8),10);
+        week+='<div><div class="dow">星期'+DOW[new Date(y,m-1,d).getDay()]+'</div><div class="date">'+m+'/'+d+'</div><div class="icon">'+iconFor(f)+'</div><div class="range">'+f.forecastMintemp.value+'–'+f.forecastMaxtemp.value+'°</div></div>';
+      });
+      el('wx-week').innerHTML=week;
     });
 
     // Today's range: HKO forecast starts tomorrow, so use Open-Meteo.
@@ -610,6 +649,84 @@
       });
   }
 
+
+  // ---- Holiday themes (calendar top corners only) ----
+  function themeForKey(key) {
+    var md = key.slice(4);
+    if (md === '0101') return 'newyear';
+    if (md === '0214') return 'valentine';
+    if (md === '1225') return 'christmas';
+    var name = HOLIDAYS[key] || '';
+    if (/農曆年初[一二三]/.test(name)) return 'lunar';
+    // lunar day 2 may not be a listed holiday: day after lunar new year day 1
+    var prev = new Date(parseInt(key.slice(0,4),10), parseInt(key.slice(4,6),10)-1, parseInt(key.slice(6,8),10)-1);
+    var pk = dateKey(prev.getFullYear(), prev.getMonth(), prev.getDate());
+    if (/農曆年初一/.test(HOLIDAYS[pk] || '')) return 'lunar';
+    var cust = customOnDay(key);
+    if (cust && cust.desc.indexOf('生日') >= 0) return 'birthday';
+    return null;
+  }
+  function firework(col) {
+    var lines='';
+    for (var a=0;a<360;a+=24) lines += '<line x1="50" y1="45" x2="'+(50+42*Math.cos(a*Math.PI/180))+'" y2="'+(45+42*Math.sin(a*Math.PI/180))+'" stroke="'+col+'" stroke-width="5" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 100 90">'+lines+'</svg>';
+  }
+  function heartSvg(col) {
+    return '<svg viewBox="0 0 100 90"><path d="M50 82 C20 58 8 42 8 27 C8 13 19 5 31 5 C41 5 48 11 50 18 C52 11 59 5 69 5 C81 5 92 13 92 27 C92 42 80 58 50 82Z" fill="'+col+'"/></svg>';
+  }
+  function lanternSvg() {
+    return '<svg viewBox="0 0 100 110"><line x1="50" y1="0" x2="50" y2="14" stroke="#c0392b" stroke-width="4"/><ellipse cx="50" cy="48" rx="38" ry="34" fill="#c0392b" stroke="#96281b" stroke-width="3"/><text x="50" y="62" text-anchor="middle" font-size="36" font-weight="800" fill="#f2c94c">福</text><line x1="50" y1="82" x2="50" y2="108" stroke="#f2c94c" stroke-width="5"/></svg>';
+  }
+  function balloonSvg(col) {
+    return '<svg viewBox="0 0 100 110"><ellipse cx="50" cy="38" rx="34" ry="36" fill="'+col+'"/><path d="M50 74 C42 88 58 96 48 110" fill="none" stroke="#2c302e" stroke-width="3"/></svg>';
+  }
+  function treeSvg() {
+    var dots='', cols=['#c0392b','#f2c94c','#ffffff','#f0a0b9'];
+    for (var i=0;i<12;i++) dots += '<circle cx="'+(28+((i*37)%44))+'" cy="'+(38+((i*23)%58))+'" r="4.5" fill="'+cols[i%4]+'"/>';
+    return '<svg viewBox="0 0 100 115"><path d="M50 2 L56 14 L69 14 L59 22 L63 35 L50 27 L37 35 L41 22 L31 14 L44 14Z" fill="#f2c94c"/><polygon points="50,24 18,72 82,72" fill="#26643e"/><polygon points="50,48 10,102 90,102" fill="#2e6e46"/><rect x="43" y="102" width="14" height="12" fill="#785032"/>'+dots+'</svg>';
+  }
+  function renderTheme(theme) {
+    var band = el('theme-band');
+    if (!theme) { band.innerHTML=''; return; }
+    var left='', right='';
+    if (theme==='newyear') { left=firework('#f2c94c'); right=firework('#c0392b'); }
+    else if (theme==='valentine') { left=heartSvg('#dc5070'); right=heartSvg('#f08caf'); }
+    else if (theme==='lunar') { left=lanternSvg(); right=lanternSvg(); }
+    else if (theme==='birthday') { left=balloonSvg('#dc5070'); right=balloonSvg('#4a7fb5'); }
+    else if (theme==='christmas') {
+      var garland='';
+      for (var i=0;i<21;i++) garland += '<circle cx="'+(i*5)+'" cy="'+(8+14*Math.sin(i/20*Math.PI))+'" r="3.2" fill="'+['#c0392b','#f2c94c','#5aaa6e'][i%3]+'"/>';
+      band.innerHTML = treeSvg()+'<svg viewBox="0 0 100 30" style="flex:1;height:38%">'+garland+'</svg>'+treeSvg();
+      return;
+    }
+    band.innerHTML = left+right;
+  }
+  function todayTheme() {
+    var now=new Date();
+    renderTheme(themeForKey(dateKey(now.getFullYear(),now.getMonth(),now.getDate())));
+  }
+  // ---- Swipe pages ----
+  var pageIdx=0;
+  function goPage(i) {
+    pageIdx=Math.max(0,Math.min(1,i));
+    el('page-0').style.transform='translateX('+(-100*pageIdx)+'%)';
+    el('page-1').style.transform='translateX('+(-100*pageIdx)+'%)';
+    var dots=el('dots').children;
+    dots[0].className=pageIdx===0?'on':''; dots[1].className=pageIdx===1?'on':'';
+  }
+  var touchX=null,touchY=null;
+  el('pages').addEventListener('touchstart',function(ev){touchX=ev.touches[0].clientX;touchY=ev.touches[0].clientY;},{passive:true});
+  el('pages').addEventListener('touchend',function(ev){
+    if(touchX===null)return;
+    var dx=ev.changedTouches[0].clientX-touchX, dy=ev.changedTouches[0].clientY-touchY; touchX=null;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.4) goPage(pageIdx+(dx<0?1:-1));
+  },{passive:true});
+  el('dots').addEventListener('click',function(ev){
+    var i=Array.prototype.indexOf.call(el('dots').children,ev.target);
+    if(i>=0)goPage(i);
+  });
+
+  todayTheme();
   tick();
   setInterval(tick, 1000);
   loadWeather();
