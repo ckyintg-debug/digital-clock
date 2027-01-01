@@ -36,7 +36,7 @@
   @media (orientation: landscape) {
     body { display: flex; align-items: center; justify-content: center; }
     #stage { width: calc(var(--u) * 1600); height: calc(var(--u) * 900); flex: none;
-      padding: calc(var(--u) * 52) calc(var(--u) * 32) calc(var(--u) * 27); }
+      padding: calc(var(--u) * 32); }
   }
   .layout { height: 100%; display: flex; flex-direction: column; gap: 0; }
   .pages { flex: 1; display: flex; overflow: hidden; min-height: 0; touch-action: pan-y; }
@@ -58,7 +58,7 @@
   .wx-week .date { font-size:calc(var(--u)*30); opacity:.55; }
   .wx-week .icon { height:calc(var(--u)*110); } .wx-week .icon svg { height:100%; }
   .wx-week .range { font-size:calc(var(--u)*42); font-weight:800; white-space:nowrap; }
-  .main { flex: 1; display: flex; gap: calc(var(--u) * 32); align-items: stretch; min-height: 0; }
+  .main { flex: 1; display: flex; gap: calc(var(--u) * 32); padding: 0; align-items: stretch; min-height: 0; }
   .left { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; overflow: hidden; gap: calc(var(--u) * 32); }
   .right { flex: 1; display: flex; min-width: 0; min-height: 0; position: relative; z-index: 2; }
 
