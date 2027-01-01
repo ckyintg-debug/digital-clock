@@ -45,9 +45,9 @@
   .dots { flex: none; display: flex; justify-content: center; gap: calc(var(--u)*14); padding-top: calc(var(--u)*14); }
   .dots span { width: calc(var(--u)*14); height: calc(var(--u)*14); border-radius: 50%; background:#c9c0aa; cursor:pointer; }
   .dots span.on { background:#2c302e; }
-  .theme-band { position:absolute; top:calc(var(--u)*6); left:calc(var(--u)*18); right:calc(var(--u)*18); height:calc(var(--u)*86); pointer-events:none; z-index:3; display:flex; justify-content:space-between; align-items:flex-start; }
+  .theme-band { position:absolute; top:calc(var(--u)*44); left:calc(var(--u)*18); right:calc(var(--u)*18); height:calc(var(--u)*86); pointer-events:none; z-index:3; display:flex; justify-content:space-between; align-items:flex-start; }
   .theme-band svg { height:100%; overflow:visible; }
-  .epl-page{flex:1;background:#efe9dc;border:2px solid #2c302e;border-radius:20px;padding:calc(var(--u)*36) calc(var(--u)*44);display:flex;flex-direction:column}.epl-title{font-size:calc(var(--u)*56);font-weight:850;text-align:center}.epl-sub{font-size:calc(var(--u)*32);text-align:center;opacity:.7;margin:calc(var(--u)*10) 0 calc(var(--u)*30)}.epl-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*60);align-content:space-evenly}.epl-row{display:flex;gap:calc(var(--u)*22);align-items:baseline;border-bottom:2px solid #c9c0aa;padding:calc(var(--u)*22) 0;font-size:calc(var(--u)*38);font-weight:700;white-space:nowrap}.epl-when{color:#2f6f8f;font-size:calc(var(--u)*32);flex:none}
+  .epl-page{flex:1;background:#efe9dc;border:2px solid #2c302e;border-radius:20px;padding:calc(var(--u)*36) calc(var(--u)*44);display:flex;flex-direction:column}.epl-title{font-size:calc(var(--u)*56);font-weight:850;text-align:center}.epl-sub{font-size:calc(var(--u)*32);text-align:center;opacity:.7;margin:calc(var(--u)*10) 0 calc(var(--u)*30)}.epl-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:calc(var(--u)*60);align-content:space-evenly}.epl-row{display:flex;gap:calc(var(--u)*22);align-items:baseline;border-bottom:2px solid #c9c0aa;padding:calc(var(--u)*22) 0;font-size:calc(var(--u)*38);font-weight:700;white-space:nowrap}.epl-when{color:#2f6f8f;font-size:calc(var(--u)*32);flex:none}
   .wx-page { flex:1; background:#efe9dc; border:2px solid #2c302e; border-radius:20px; padding:calc(var(--u)*36) calc(var(--u)*44); display:flex; flex-direction:column; justify-content:space-evenly; }
   .wx-page .today { display:flex; align-items:center; justify-content:space-between; }
   .wx-page .today .big { font-size:calc(var(--u)*120); font-weight:850; }
@@ -227,7 +227,7 @@
       </section>
       <section class="right">
         <div class="cal-card">
-          <div class="theme-band" id="theme-band"></div><div class="cal-rings"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="theme-band" id="theme-band"></div><div class="cal-rings"><span></span><span></span><span></span><span></span><span></span></div>
           <div class="cal-head">
             <div id="cal-title"></div><div class="cal-arrows"><button class="cal-btn" id="cal-prev" aria-label="上個月">∧</button><button class="cal-btn" id="cal-next" aria-label="下個月">∨</button></div>
             <button class="cal-btn" id="cal-today-btn">今月</button>
@@ -248,7 +248,7 @@
     <div class="page" id="page-2"><div class="epl-page"><div class="epl-title">英超賽程</div><div class="epl-sub">最近 10 場（香港時間）</div><div class="epl-grid" id="epl-grid">載入中…</div></div></div>
     <div class="page" id="page-3"><div class="epl-page"><div class="epl-title">屯門兆康出發</div><div class="epl-sub" id="traffic-sub">即時行車時間</div><div class="epl-grid" id="traffic-grid">載入中…</div></div></div>
    </div>
-   <div class="dots" id="dots"><span class="on"></span><span></span><span></span></div>
+   <div class="dots" id="dots"><span class="on"></span><span></span><span></span><span></span></div>
   </div>
 </div>
 
@@ -755,7 +755,7 @@
   }
   loadEpl(); setInterval(loadEpl,6*60*60*1000);
 
-  var DEST=[['屯門市廣場',22.391,113.976],['元朗 YOHO',22.445,114.035],['荃灣',22.371,114.113],['尖沙咀',22.298,114.172],['旺角',22.322,114.169],['觀塘',22.308,114.221],['沙田',22.382,114.187],['銅鑼灣',22.280,114.184],['中環',22.282,114.158],['機場',22.308,113.918]];
+  var DEST=[['屯門市廣場',22.391,113.976],['元朗 YOHO',22.445,114.035],['荃灣',22.371,114.113],['尖沙咀',22.298,114.172],['旺角',22.322,114.169],['觀塘',22.308,114.221],['沙田',22.382,114.187],['銅鑼灣',22.280,114.184],['中環',22.282,114.158],['機場',22.315,113.936]];
   function loadTraffic(){
     Promise.all(DEST.map(function(d){
       return fetch('https://tdas-api.hkemobility.gov.hk/tdas/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start:{lat:22.412,long:113.978,buffer:500},end:{lat:d[1],long:d[2],buffer:500}})})
