@@ -713,7 +713,7 @@
   // ---- Swipe pages ----
   var pageIdx=0;
   function goPage(i) {
-    pageIdx=Math.max(0,Math.min(3,i));
+    pageIdx=Math.max(0,Math.min(3,i)); if(pageIdx===3)loadTraffic();
     el('page-0').style.transform='translateX('+(-100*pageIdx)+'%)';
     el('page-1').style.transform='translateX('+(-100*pageIdx)+'%)'; el('page-2').style.transform='translateX('+(-100*pageIdx)+'%)'; el('page-3').style.transform='translateX('+(-100*pageIdx)+'%)';
     var dots=el('dots').children;
@@ -767,7 +767,7 @@
       el('traffic-sub').textContent='即時行車時間 · 更新 '+j.updated;
     }).catch(function(){});
   }
-  loadTraffic(); setInterval(loadTraffic,10*60*1000);
+  setInterval(function(){if(pageIdx===3)loadTraffic();},10*60*1000);
   todayTheme();
   tick();
   setInterval(tick, 1000);
