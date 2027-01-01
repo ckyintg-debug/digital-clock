@@ -682,7 +682,8 @@
     return '<svg viewBox="0 0 100 110"><line x1="50" y1="0" x2="50" y2="14" stroke="#c0392b" stroke-width="4"/><ellipse cx="50" cy="48" rx="38" ry="34" fill="#c0392b" stroke="#96281b" stroke-width="3"/><text x="50" y="62" text-anchor="middle" font-size="36" font-weight="800" fill="#f2c94c">福</text><line x1="50" y1="82" x2="50" y2="108" stroke="#f2c94c" stroke-width="5"/></svg>';
   }
   function balloonSvg(col) {
-    return '<svg viewBox="0 0 100 110"><ellipse cx="50" cy="38" rx="34" ry="36" fill="'+col+'"/><path d="M50 74 C42 88 58 96 48 110" fill="none" stroke="#2c302e" stroke-width="3"/></svg>';
+    var candles=''; [28,50,72].forEach(function(x){candles+='<rect x="'+(x-3)+'" y="18" width="6" height="26" fill="#f08caf"/><ellipse cx="'+x+'" cy="12" rx="5" ry="8" fill="#f2c94c"/>';});
+    return '<svg viewBox="0 0 100 110">'+candles+'<ellipse cx="50" cy="52" rx="42" ry="14" fill="#fffdf7" stroke="#2c302e" stroke-width="3"/><path d="M8 52 L8 82 Q8 96 50 96 Q92 96 92 82 L92 52 Q76 66 62 54 Q50 68 38 54 Q24 66 8 52Z" fill="#ffffff" stroke="#2c302e" stroke-width="3"/><ellipse cx="50" cy="96" rx="46" ry="8" fill="#d8d2c2"/></svg>';
   }
   function treeSvg() {
     var dots='', cols=['#c0392b','#f2c94c','#ffffff','#f0a0b9'];
