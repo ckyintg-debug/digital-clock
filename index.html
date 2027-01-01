@@ -17,8 +17,8 @@
   @media (orientation: landscape) {
     :root { --u: min(calc(100vw / 1600), calc(100vh / 900)); }
   }
-  html, body { height: 100%; }
-  body {
+  html, body { overscroll-behavior:none; position:fixed; inset:0; height: 100%; }
+  body { overscroll-behavior:none; position:fixed; inset:0;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Helvetica Neue", sans-serif;
     background: #f6f4ef;
     background-image: radial-gradient(#d8d2c2 1px, transparent 1px);
@@ -34,12 +34,12 @@
     transition: transform 2s ease;
   }
   @media (orientation: landscape) {
-    body { display: flex; align-items: center; justify-content: center; }
+    body { overscroll-behavior:none; position:fixed; inset:0; display: flex; align-items: center; justify-content: center; }
     #stage { width: 100vw; height: 100vh; flex: none;
       padding: calc(var(--u) * 32); }
   }
   .layout { height: 100%; display: flex; flex-direction: column; gap: 0; }
-  .pages { flex: 1; display: flex; overflow: hidden; min-height: 0; touch-action: pan-y; }
+  .pages { flex: 1; display: flex; overflow: hidden; min-height: 0; touch-action: pan-x; overscroll-behavior:none; }
   .page { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; transition: transform .35s ease; }
   .dots { flex: none; display: flex; justify-content: center; gap: calc(var(--u)*14); padding-top: calc(var(--u)*14); }
   .dots span { width: calc(var(--u)*14); height: calc(var(--u)*14); border-radius: 50%; background:#c9c0aa; cursor:pointer; }
@@ -74,7 +74,7 @@
   .cal-rings { position: absolute; top: calc(var(--u) * -23); z-index:5; left: 0; right: 0; display: flex; justify-content: space-evenly; pointer-events: none; z-index: 6; }
   .cal-rings span { position:relative; width: calc(var(--u) * 46); height: calc(var(--u) * 46); border: calc(var(--u) * 6) solid #2b2b2b; border-radius: 50%; background: #f7f2e7; box-shadow: 0 calc(var(--u)*3) calc(var(--u)*5) rgba(0,0,0,.25); }
   .cal-rings span::after { content:''; position:absolute; left:50%; bottom: calc(var(--u)*5); transform:translateX(-50%); width: calc(var(--u)*10); height: calc(var(--u)*10); border-radius:50%; background:#8a8a8a; }
-  .cal-card { overflow: visible; }
+  .cal-card { overflow: visible; touch-action: none; }
   @keyframes flipUp { 0% { transform: rotateX(0); opacity: 1; } 45% { transform: rotateX(-72deg); opacity: 0.25; } 55% { transform: rotateX(72deg); opacity: 0.25; } 100% { transform: rotateX(0); opacity: 1; } }
   @keyframes flipDown { 0% { transform: rotateX(0); opacity: 1; } 45% { transform: rotateX(72deg); opacity: 0.25; } 55% { transform: rotateX(-72deg); opacity: 0.25; } 100% { transform: rotateX(0); opacity: 1; } }
   .cal-grid.flip-up { animation: flipUp 0.45s ease; transform-origin: top center; }
