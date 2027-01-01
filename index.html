@@ -686,7 +686,7 @@
     return '<svg viewBox="0 0 100 110">'+candles+'<ellipse cx="50" cy="52" rx="42" ry="14" fill="#fffdf7" stroke="#2c302e" stroke-width="3"/><path d="M8 52 L8 82 Q8 96 50 96 Q92 96 92 82 L92 52 Q76 66 62 54 Q50 68 38 54 Q24 66 8 52Z" fill="#ffffff" stroke="#2c302e" stroke-width="3"/><ellipse cx="50" cy="96" rx="46" ry="8" fill="#d8d2c2"/></svg>';
   }
   function treeSvg() {
-    var dots='', cols=['#c0392b','#f2c94c','#ffffff','#f0a0b9'];
+    var dots='', cols=['#c0392b','#f2c94c','#ffffff','#c0392b'];
     for (var i=0;i<12;i++) dots += '<circle cx="'+(28+((i*37)%44))+'" cy="'+(38+((i*23)%58))+'" r="4.5" fill="'+cols[i%4]+'"/>';
     return '<svg viewBox="0 0 100 115"><path d="M50 2 L56 14 L69 14 L59 22 L63 35 L50 27 L37 35 L41 22 L31 14 L44 14Z" fill="#f2c94c"/><polygon points="50,24 18,72 82,72" fill="#26643e"/><polygon points="50,48 10,102 90,102" fill="#2e6e46"/><rect x="43" y="102" width="14" height="12" fill="#785032"/>'+dots+'</svg>';
   }
