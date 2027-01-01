@@ -47,6 +47,7 @@
   .dots span.on { background:#2c302e; }
   .theme-band { position:absolute; top:calc(var(--u)*6); left:calc(var(--u)*18); right:calc(var(--u)*18); height:calc(var(--u)*86); pointer-events:none; z-index:3; display:flex; justify-content:space-between; align-items:flex-start; }
   .theme-band svg { height:100%; overflow:visible; }
+  .epl-page{flex:1;background:#efe9dc;border:2px solid #2c302e;border-radius:20px;padding:calc(var(--u)*36) calc(var(--u)*44);display:flex;flex-direction:column}.epl-title{font-size:calc(var(--u)*56);font-weight:850;text-align:center}.epl-sub{font-size:calc(var(--u)*32);text-align:center;opacity:.7;margin:calc(var(--u)*10) 0 calc(var(--u)*30)}.epl-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*60);align-content:space-evenly}.epl-row{display:flex;gap:calc(var(--u)*22);align-items:baseline;border-bottom:2px solid #c9c0aa;padding:calc(var(--u)*22) 0;font-size:calc(var(--u)*38);font-weight:700;white-space:nowrap}.epl-when{color:#2f6f8f;font-size:calc(var(--u)*32);flex:none}
   .wx-page { flex:1; background:#efe9dc; border:2px solid #2c302e; border-radius:20px; padding:calc(var(--u)*36) calc(var(--u)*44); display:flex; flex-direction:column; justify-content:space-evenly; }
   .wx-page .today { display:flex; align-items:center; justify-content:space-between; }
   .wx-page .today .big { font-size:calc(var(--u)*120); font-weight:850; }
@@ -244,8 +245,9 @@
         <div class="wx-week" id="wx-week"></div>
       </div>
     </div>
+    <div class="page" id="page-2"><div class="epl-page"><div class="epl-title">英超賽程</div><div class="epl-sub">最近 10 場（香港時間）</div><div class="epl-grid" id="epl-grid">載入中…</div></div></div>
    </div>
-   <div class="dots" id="dots"><span class="on"></span><span></span></div>
+   <div class="dots" id="dots"><span class="on"></span><span></span><span></span></div>
   </div>
 </div>
 
@@ -709,11 +711,11 @@
   // ---- Swipe pages ----
   var pageIdx=0;
   function goPage(i) {
-    pageIdx=Math.max(0,Math.min(1,i));
+    pageIdx=Math.max(0,Math.min(2,i));
     el('page-0').style.transform='translateX('+(-100*pageIdx)+'%)';
-    el('page-1').style.transform='translateX('+(-100*pageIdx)+'%)';
+    el('page-1').style.transform='translateX('+(-100*pageIdx)+'%)'; el('page-2').style.transform='translateX('+(-100*pageIdx)+'%)';
     var dots=el('dots').children;
-    dots[0].className=pageIdx===0?'on':''; dots[1].className=pageIdx===1?'on':'';
+    for(var di=0;di<dots.length;di++)dots[di].className=pageIdx===di?'on':'';
   }
   var touchX=null,touchY=null;
   el('pages').addEventListener('touchstart',function(ev){touchX=ev.touches[0].clientX;touchY=ev.touches[0].clientY;},{passive:true});
@@ -727,6 +729,30 @@
     if(i>=0)goPage(i);
   });
 
+
+  var TEAM={'Arsenal FC':'阿仙奴','Chelsea FC':'車路士','Liverpool FC':'利物浦','Tottenham Hotspur FC':'熱刺','Manchester City FC':'曼城','Newcastle United FC':'紐卡素','Manchester United FC':'曼聯','Aston Villa FC':'維拉','Brighton & Hove Albion FC':'白禮頓','West Ham United FC':'韋斯咸','Everton FC':'愛華頓','Wolverhampton Wanderers FC':'狼隊','Crystal Palace FC':'水晶宮','Fulham FC':'富咸','AFC Bournemouth':'般尼茅夫','Brentford FC':'賓福特','Sunderland AFC':'新特蘭','Leeds United FC':'列斯聯','Nottingham Forest FC':'森林','Burnley FC':'般尼','Coventry City FC':'高雲地利'};
+  function loadEpl(){
+    var now=new Date(), y=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
+    var season=y+'-'+String(y+1).slice(2);
+    fetch('https://raw.githubusercontent.com/openfootball/football.json/master/'+season+'/en.1.json').then(function(r){return r.json()}).then(function(data){
+      var fmt=new Intl.DateTimeFormat('zh-HK',{timeZone:'Asia/Hong_Kong',day:'numeric',month:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+      var rows=data.matches.map(function(m){
+        var t=m.time||'15:00'; var parts=m.date.split('-'), tp=t.split(':');
+        // UK local to UTC approx via Intl offset trick
+        var guess=Date.UTC(+parts[0],+parts[1]-1,+parts[2],+tp[0],+tp[1]);
+        var london=new Date(new Date(guess).toLocaleString('en-US',{timeZone:'Europe/London'}));
+        var utc=new Date(new Date(guess).toLocaleString('en-US',{timeZone:'UTC'}));
+        var when=new Date(guess+(utc-london));
+        return {when:when,m:m};
+      }).filter(function(x){return x.when>now && !x.m.score}).sort(function(a,b){return a.when-b.when}).slice(0,10);
+      el('epl-grid').innerHTML=rows.map(function(x){
+        var p={}; fmt.formatToParts(x.when).forEach(function(q){p[q.type]=q.value});
+        var when=p.day+'/'+p.month+' '+p.weekday.replace('週','')+' '+p.hour+':'+p.minute;
+        return '<div class="epl-row"><span class="epl-when">'+when+'</span><span>'+(TEAM[x.m.team1]||x.m.team1)+' vs '+(TEAM[x.m.team2]||x.m.team2)+'</span></div>';
+      }).join('')||'暫時未有賽程';
+    }).catch(function(){el('epl-grid').textContent='賽程暫時載入唔到';});
+  }
+  loadEpl(); setInterval(loadEpl,6*60*60*1000);
   todayTheme();
   tick();
   setInterval(tick, 1000);
