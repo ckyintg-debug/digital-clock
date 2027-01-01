@@ -78,7 +78,8 @@
   @keyframes flipDown { 0% { transform: rotateX(0); opacity: 1; } 45% { transform: rotateX(72deg); opacity: 0.25; } 55% { transform: rotateX(-72deg); opacity: 0.25; } 100% { transform: rotateX(0); opacity: 1; } }
   .cal-grid.flip-up { animation: flipUp 0.45s ease; transform-origin: top center; }
   .cal-grid.flip-down { animation: flipDown 0.45s ease; transform-origin: top center; }
-  .cal-head { display: flex; align-items: center; gap: calc(var(--u) * 14.4); margin-bottom: calc(var(--u) * 30); }
+  .cal-head { position:relative; display: flex; align-items: center; justify-content:center; margin-bottom: calc(var(--u) * 30); }
+  .cal-arrows { position:absolute; right:0; display:flex; flex-direction:column; line-height:.7; }
   #cal-title { font-size: calc(var(--u) * 48); font-weight: 800; letter-spacing: 0.04em; }
   .cal-btn { cursor: pointer;
     font: inherit; font-size: calc(var(--u) * 30.6); font-weight: 800; line-height: 1;
@@ -225,9 +226,7 @@
         <div class="cal-card">
           <div class="theme-band" id="theme-band"></div><div class="cal-rings"><span></span><span></span><span></span><span></span><span></span></div>
           <div class="cal-head">
-            <button class="cal-btn" id="cal-prev" aria-label="上個月">‹</button>
-            <div id="cal-title"></div>
-            <button class="cal-btn" id="cal-next" aria-label="下個月">›</button>
+            <div id="cal-title"></div><div class="cal-arrows"><button class="cal-btn" id="cal-prev" aria-label="上個月">∧</button><button class="cal-btn" id="cal-next" aria-label="下個月">∨</button></div>
             <button class="cal-btn" id="cal-today-btn">今月</button>
           </div>
           <div class="cal-grid" id="cal-grid"></div>
